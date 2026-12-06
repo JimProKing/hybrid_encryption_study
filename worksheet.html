@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 하이브리드 암호화 종이 실습지</title>
+<style>
+:root{color-scheme:light;--paper:#f3f1ea;--grid:#d9dde6;--ink:#16284a;--ink2:#4a5a78;--line:#2a4274;--panel:#fbfaf6;
+--ok:#1d6b45;--okbg:#e3f1e8;--ng:#a8401c;--ngbg:#f8e9df;--hl:#fff3b8;--done:#c9d6ea;
+--mono:Consolas,"D2Coding","Cascadia Mono",monospace;--sans:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:var(--sans);color:var(--ink);font-size:15px;line-height:1.6;background-color:var(--paper);
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.sheet{max-width:1080px;margin:0 auto;padding:20px 16px 70px}
+code,.mono{font-family:var(--mono)}
+code{background:#e8ebf2;border-radius:3px;padding:1px 5px;font-size:13.5px}
+h1{margin:0 0 4px;font-size:25px;letter-spacing:-.5px}
+h2{font-size:19px;margin:0}
+h3{font-size:15px;margin:0}
+.small{font-size:13px;color:var(--ink2)}
+:focus-visible{outline:3px solid var(--ng);outline-offset:1px}
+.titleblock{display:grid;grid-template-columns:1fr auto;border:2.5px solid var(--ink);background:var(--panel)}
+.titleblock .name{padding:14px 18px;border-right:2.5px solid var(--ink)}
+.titleblock table{border-collapse:collapse;font-size:12.5px;height:100%}
+.titleblock td{border-bottom:1px solid var(--ink);padding:4px 12px}
+.titleblock tr:last-child td{border-bottom:0}
+.titleblock td:first-child{border-right:1px solid var(--ink);color:var(--ink2);white-space:nowrap}
+.tools{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding:6px 10px;
+border:2px solid var(--ink);background:var(--panel);box-shadow:0 3px 8px rgba(22,40,74,.22)}
+.tools .prog{font-family:var(--mono);font-weight:700;font-size:13px;margin-right:auto}
+.btn{border:1.5px solid var(--ink);background:#fff;color:var(--ink);font-family:var(--sans);font-size:12.5px;font-weight:700;padding:5px 12px;cursor:pointer}
+.btn:hover{background:var(--hl)}
+.btn[aria-pressed="true"]{background:var(--ink);color:#fff}
+.panel{background:var(--panel);border:2px solid var(--ink);margin-top:20px}
+.panel>header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding:9px 14px;background:#e9edf5}
+.panel>.body{padding:14px}
+.tag{font-family:var(--mono);font-size:12px;font-weight:700;border:1.5px solid var(--ink);padding:1px 8px;background:#fff;white-space:nowrap}
+.where{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:3px;color:#fff;white-space:nowrap}
+.w-you{background:#20304f}.w-atk{background:#8a2f1b}.w-def{background:#2c6a78}.w-quiz{background:#6b5a1e}
+.rules{margin:0 0 10px;padding-left:20px;font-size:13.5px}
+.refs{display:grid;gap:10px}
+.cap{font-size:12.5px;font-weight:700;color:var(--ink2);margin:8px 0 3px}
+.cap:first-child{margin-top:0}
+.scroll{overflow-x:auto}
+.scroll+.scroll{margin-top:8px}
+table.t{border-collapse:collapse;background:#fff;font-size:13.5px}
+table.t th,table.t td{border:1px solid #9aa6bd;padding:4px 7px;text-align:center;vertical-align:middle}
+table.t th{background:#e9edf5;font-size:12.5px;white-space:nowrap}
+table.t td{font-family:var(--mono)}
+table.t td:first-child{font-family:var(--sans);font-size:13px;white-space:nowrap}
+table.ref td,table.ref th{padding:2px 6px}
+table.tiny td,table.tiny th{font-size:12px;padding:2px 4px}
+table.xor td,table.xor th{padding:1px 0;width:26px;font-size:12.5px;font-family:var(--mono)}
+table.xor td:first-child{font-family:var(--mono);background:#e9edf5}
+table.xor tr:nth-child(4n) td{border-bottom:2px solid var(--ink2)}
+table.xor td:nth-child(4n+1),table.xor th:nth-child(4n+1){border-right:2px solid var(--ink2)}
+.part{margin-top:26px}
+.part>.ph{border:2px solid var(--ink);background:var(--ink);color:#fff;padding:7px 14px}
+.part>.ph p{margin:2px 0 0;font-size:13px;color:#d5deee}
+.part>.ph code{background:#33466e;color:#fff}
+.step{border:2px solid var(--ink);border-top:0;background:#fff}
+.step .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 12px;border-bottom:1.5px solid var(--ink);background:#f1f3f8}
+.step.done .hd{background:var(--done)}
+.step .no{font-family:var(--mono);font-weight:700}
+.step .ttl{font-weight:700;flex:1;min-width:140px}
+.step .st{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--ok);visibility:hidden}
+.step.done .st{visibility:visible}
+.step .bd{padding:9px 12px 12px}
+.step ol{margin:0 0 8px;padding-left:22px;font-size:14px}
+.see{margin-top:8px;border-left:5px solid var(--ok);background:var(--okbg);padding:6px 10px;font-size:13.5px;display:none}
+.see b.l{color:var(--ok);font-size:12.5px;display:block}
+.step.done .see,body.reveal .see{display:block}
+input.b{font-family:var(--mono);font-size:15px;font-weight:700;text-align:center;padding:3px 2px;border:1.5px solid var(--line);
+background:var(--hl);color:var(--ink);border-radius:0;max-width:100%}
+input.b.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+input.b.ng{background:var(--ngbg);border-color:var(--ng);color:var(--ng)}
+input.b::placeholder{color:#b9884a;font-weight:400}
+.foot{margin-top:22px;font-size:13px;color:var(--ink2)}
+@media (max-width:760px){.titleblock{grid-template-columns:1fr}.titleblock .name{border-right:0;border-bottom:2.5px solid var(--ink)}}
+@page{size:A4;margin:12mm}
+@media print{
+  body{background:#fff;font-size:10.5pt;line-height:1.45}
+  .sheet{max-width:none;padding:0}
+  .tools,.st{display:none!important}
+  .panel,.step,.titleblock,.part>.ph{box-shadow:none;break-inside:avoid}
+  .part>.ph{background:#fff;color:var(--ink);border-bottom:2px solid var(--ink)}
+  .part>.ph p{color:var(--ink2)}
+  .part{break-before:auto;margin-top:14pt}
+  .panel>header,.step .hd,table.t th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .step.done .hd{background:#eee!important}
+  input.b,input.b.ok,input.b.ng{background:#fff!important;border:1px solid #000;color:#000;height:20pt;font-size:11pt}
+  input.b::placeholder{color:transparent}
+  body.reveal input.b::placeholder{color:#666}
+  .see{display:none!important}
+  .scroll{overflow:visible}
+  table.t{font-size:9.5pt}
+  table.xor td,table.xor th{width:17pt;font-size:8.5pt}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+<div class="titleblock">
+  <div class="name">
+    <h1>07. 하이브리드 암호화 <span class="small">종이 실습지</span></h1>
+    <div>비대칭 연산으로는 짧은 비밀만 합의하고, 본문은 그 비밀에서 뽑은 대칭 키로 암호화한다.</div>
+  </div>
+  <table><tr><td>대응 자료</td><td>DAY 09 하이브리드 암호화 (<code>python/day09_hybrid.py</code>)</td></tr><tr><td>책</td><td>《리얼월드 암호학》 6.2, 6.4절 하이브리드 암호화</td></tr><tr><td>준비물</td><td>펜, 종이 또는 인쇄한 <code>worksheet.html</code></td></tr><tr><td>소요 시간</td><td>약 50분</td></tr><tr><td>이름 / 날짜</td><td>&nbsp;</td></tr></table>
+</div>
+<div class="tools">
+  <span class="prog" id="prog"></span>
+  <button class="btn" id="bgrade" type="button" aria-pressed="true">채점 표시</button>
+  <button class="btn" id="bshow" type="button" aria-pressed="false">정답 비춰 보기</button>
+  <button class="btn" id="bclear" type="button">모두 지우기</button>
+  <button class="btn" id="bprint" type="button">인쇄 (A4)</button>
+</div>
+<section class="panel">
+  <header><span class="tag">커닝 페이퍼</span><h2>표기 규칙과 참고표</h2><span class="small">계산하는 내내 펴 둔다</span></header>
+  <div class="body"><ol class="rules"><li>숫자는 전부 <b>16진수 두 글자</b>로 적는다. 두 글자가 1바이트(8비트)이고, 앞 글자와 뒤 글자가 각각 4비트다.</li><li><b>XOR(⊕)</b>: 앞 글자끼리, 뒤 글자끼리 따로 XOR 표에서 찾는다. 예: <code>3C ⊕ 51</code> → <code>3⊕5=6</code>, <code>C⊕1=D</code> → <code>6D</code></li><li><b>S-box</b>: 앞 글자와 뒤 글자를 각각 치환표에서 바꾼다. 예: <code>6D</code> → <code>6→A</code>, <code>D→7</code> → <code>A7</code></li><li><b>섞기</b>: 뒤 글자를 앞으로 옮기고, 뒤에는 (앞⊕뒤)를 적는다. 예: <code>A7</code> → 앞=<code>7</code>, 뒤=<code>A⊕7=D</code> → <code>7D</code></li><li><b>a mod n</b>: a를 n으로 나눈 나머지. 배수표에서 a를 넘지 않는 가장 큰 배수를 찾아 뺀다. 음수가 나오면 n을 더한다.</li><li><b>제곱-곱</b>: x^2, x^4, x^8을 차례로 제곱해 구하고, 지수를 이루는 것들만 골라 곱한다.</li></ol><div class="refs"><div><div class="cap">5의 거듭제곱표 (mod 23)</div><div class="scroll"><table class="t ref tiny"><thead><tr><th>지수 x</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th><th>16</th><th>17</th><th>18</th><th>19</th><th>20</th><th>21</th><th>22</th></tr></thead><tbody><tr><td>5^x mod 23</td><td>5</td><td>2</td><td>10</td><td>4</td><td>20</td><td>8</td><td>17</td><td>16</td><td>11</td><td>9</td><td>22</td><td>18</td><td>21</td><td>13</td><td>19</td><td>3</td><td>15</td><td>6</td><td>7</td><td>12</td><td>14</td><td>1</td></tr></tbody></table></div></div><div><div class="cap">23의 배수 (나머지를 구할 때: 넘지 않는 가장 큰 배수를 뺀다)</div><div class="scroll"><table class="t ref tiny"><thead><tr><th>×</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th><th>16</th><th>17</th><th>18</th><th>19</th><th>20</th><th>21</th><th>22</th></tr></thead><tbody><tr><td>23</td><td>23</td><td>46</td><td>69</td><td>92</td><td>115</td><td>138</td><td>161</td><td>184</td><td>207</td><td>230</td><td>253</td><td>276</td><td>299</td><td>322</td><td>345</td><td>368</td><td>391</td><td>414</td><td>437</td><td>460</td><td>483</td><td>506</td></tr></tbody></table></div></div><div><div class="cap">글자 → 16진수 (ASCII)</div><div class="scroll"><table class="t ref tiny"><thead><tr><th>글자</th><th><code>H</code></th><th><code>I</code></th></tr></thead><tbody><tr><td>16진</td><td>48</td><td>49</td></tr></tbody></table></div></div><div><div class="cap">S-box 치환표 (4비트, 경량 암호 PRESENT의 실제 S-box)</div><div class="scroll"><table class="t ref"><thead><tr><th>입력</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead><tbody><tr><td>출력</td><td>C</td><td>5</td><td>6</td><td>B</td><td>9</td><td>0</td><td>A</td><td>D</td><td>3</td><td>E</td><td>F</td><td>8</td><td>4</td><td>7</td><td>1</td><td>2</td></tr></tbody></table></div></div><div><div class="cap">XOR 표 (행 글자 ⊕ 열 글자). 같은 글자끼리는 0, 0과 하면 그대로</div><div class="scroll"><table class="t ref xor"><thead><tr><th>⊕</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead><tbody><tr><td><b>0</b></td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td></tr><tr><td><b>1</b></td><td>1</td><td>0</td><td>3</td><td>2</td><td>5</td><td>4</td><td>7</td><td>6</td><td>9</td><td>8</td><td>B</td><td>A</td><td>D</td><td>C</td><td>F</td><td>E</td></tr><tr><td><b>2</b></td><td>2</td><td>3</td><td>0</td><td>1</td><td>6</td><td>7</td><td>4</td><td>5</td><td>A</td><td>B</td><td>8</td><td>9</td><td>E</td><td>F</td><td>C</td><td>D</td></tr><tr><td><b>3</b></td><td>3</td><td>2</td><td>1</td><td>0</td><td>7</td><td>6</td><td>5</td><td>4</td><td>B</td><td>A</td><td>9</td><td>8</td><td>F</td><td>E</td><td>D</td><td>C</td></tr><tr><td><b>4</b></td><td>4</td><td>5</td><td>6</td><td>7</td><td>0</td><td>1</td><td>2</td><td>3</td><td>C</td><td>D</td><td>E</td><td>F</td><td>8</td><td>9</td><td>A</td><td>B</td></tr><tr><td><b>5</b></td><td>5</td><td>4</td><td>7</td><td>6</td><td>1</td><td>0</td><td>3</td><td>2</td><td>D</td><td>C</td><td>F</td><td>E</td><td>9</td><td>8</td><td>B</td><td>A</td></tr><tr><td><b>6</b></td><td>6</td><td>7</td><td>4</td><td>5</td><td>2</td><td>3</td><td>0</td><td>1</td><td>E</td><td>F</td><td>C</td><td>D</td><td>A</td><td>B</td><td>8</td><td>9</td></tr><tr><td><b>7</b></td><td>7</td><td>6</td><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td><td>0</td><td>F</td><td>E</td><td>D</td><td>C</td><td>B</td><td>A</td><td>9</td><td>8</td></tr><tr><td><b>8</b></td><td>8</td><td>9</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr><tr><td><b>9</b></td><td>9</td><td>8</td><td>B</td><td>A</td><td>D</td><td>C</td><td>F</td><td>E</td><td>1</td><td>0</td><td>3</td><td>2</td><td>5</td><td>4</td><td>7</td><td>6</td></tr><tr><td><b>A</b></td><td>A</td><td>B</td><td>8</td><td>9</td><td>E</td><td>F</td><td>C</td><td>D</td><td>2</td><td>3</td><td>0</td><td>1</td><td>6</td><td>7</td><td>4</td><td>5</td></tr><tr><td><b>B</b></td><td>B</td><td>A</td><td>9</td><td>8</td><td>F</td><td>E</td><td>D</td><td>C</td><td>3</td><td>2</td><td>1</td><td>0</td><td>7</td><td>6</td><td>5</td><td>4</td></tr><tr><td><b>C</b></td><td>C</td><td>D</td><td>E</td><td>F</td><td>8</td><td>9</td><td>A</td><td>B</td><td>4</td><td>5</td><td>6</td><td>7</td><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><td><b>D</b></td><td>D</td><td>C</td><td>F</td><td>E</td><td>9</td><td>8</td><td>B</td><td>A</td><td>5</td><td>4</td><td>7</td><td>6</td><td>1</td><td>0</td><td>3</td><td>2</td></tr><tr><td><b>E</b></td><td>E</td><td>F</td><td>C</td><td>D</td><td>A</td><td>B</td><td>8</td><td>9</td><td>6</td><td>7</td><td>4</td><td>5</td><td>2</td><td>3</td><td>0</td><td>1</td></tr><tr><td><b>F</b></td><td>F</td><td>E</td><td>D</td><td>C</td><td>B</td><td>A</td><td>9</td><td>8</td><td>7</td><td>6</td><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td><td>0</td></tr></tbody></table></div></div></div><p class="small" style="margin:8px 0 0"><b>TH8 압축 절차 (한 블록):</b> ① h⊕m → ② S-box → ③ 섞기 → ④ S-box → ⑤ 섞기 → ⑥ ⑤ ⊕ 들어온 h = 새 h</p><p class="small" style="margin:8px 0 0"><b>TH8 전체:</b> h = <code>5A</code>에서 시작 → 블록을 차례로 압축 → 마지막 블록은 길이(블록 개수) → 끝난 h가 해시</p></div>
+</section>
+<div class="part"><div class="ph"><h2>Part A. 비대칭 암호만으로는 부족하다</h2><p>04에서 만든 RSA(n = 33, e = 3, d = 7)로 조금 큰 수를 암호화해 본다.</p></div><section class="step"><div class="hd"><span class="no">7-1</span><span class="where w-you">직접 조작</span><span class="ttl">n보다 큰 메시지를 암호화한다</span><span class="st">✔ 통과</span></div><div class="bd"><ol><li>보내려는 수는 40이다. RSA는 mod 33으로 계산하므로 먼저 <code>40 mod 33</code>을 구한다.</li><li>그 값을 세제곱하고 33으로 나눈 나머지를 구한다. 이것이 암호문이다.</li><li>수신자가 복호화하면 원래의 40이 나올지, 다른 수가 나올지 적는다.</li></ol><div class="scroll"><table class="t "><thead><tr><th>40 mod 33</th><th>세제곱</th><th>암호문 (mod 33)</th><th>복호화 결과</th></tr></thead><tbody><tr><td><input class="b" data-a="7" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="343" size="3" style="width:calc(3ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="13" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="7" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr></tbody></table></div><div class="see"><b class="l">보여야 하는 것</b>복호화하면 40이 아니라 <code>7</code>이 나온다. n보다 큰 메시지는 담을 수 없다.</div></div></section></div><div class="part"><div class="ph"><h2>Part B. 보내는 쪽</h2><p>수신자 Bob의 공개 키는 B = 19이다 (p = 23, g = 5, 개인 키 b = 15). 보내는 쪽은 Bob의 공개 키만 안다.</p></div><section class="step"><div class="hd"><span class="no">7-2</span><span class="where w-you">직접 조작</span><span class="ttl">일회용 키 쌍을 만든다</span><span class="st">✔ 통과</span></div><div class="bd"><ol><li>이번 메시지에만 쓸 임시 비밀 r = 4를 고른다.</li><li>임시 공개 값 R = 5^4 mod 23을 거듭제곱표에서 찾는다.</li></ol><div class="scroll"><table class="t "><thead><tr><th>임시 비밀 r</th><th>임시 공개 값 R</th></tr></thead><tbody><tr><td>4</td><td><input class="b" data-a="4" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr></tbody></table></div><div class="see"><b class="l">보여야 하는 것</b>R = <code>4</code>. 이 값은 암호문과 함께 보낸다.</div></div></section><section class="step"><div class="hd"><span class="no">7-3</span><span class="where w-you">직접 조작</span><span class="ttl">공유 비밀을 만든다</span><span class="st">✔ 통과</span></div><div class="bd"><ol><li>S = B^r mod 23 = 19^4 mod 23을 제곱-곱으로 구한다.</li><li>19^2의 나머지를 구하고, 그것을 다시 제곱한다.</li></ol><div class="scroll"><table class="t "><thead><tr><th>19^2 mod 23</th><th>19^4 mod 23 = S</th></tr></thead><tbody><tr><td><input class="b" data-a="16" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="3" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr></tbody></table></div><div class="see"><b class="l">보여야 하는 것</b>S = <code>3</code></div></div></section><section class="step"><div class="hd"><span class="no">7-4</span><span class="where w-you">직접 조작</span><span class="ttl">공유 비밀에서 키 스트림을 뽑는다</span><span class="st">✔ 통과</span></div><div class="bd"><ol><li>S를 16진수 한 바이트(<code>03</code>)로 적는다.</li><li>키 1 = TH8(S, 01), 키 2 = TH8(S, 02)를 계산한다. 각각 블록 2개 + 길이 블록 <code>02</code>다.</li><li>두 계산의 블록 1은 같으므로, 키 2는 블록 2부터 계산한다.</li></ol><div class="cap">키 1</div><div class="scroll"><table class="t "><thead><tr><th>블록</th><th>들어온 h</th><th>m</th><th>① h⊕m</th><th>② S-box</th><th>③ 섞기</th><th>④ S-box</th><th>⑤ 섞기</th><th>⑥ ⊕h = 새 h</th></tr></thead><tbody><tr><td>1 · 공유 비밀</td><td>5A</td><td>03</td><td><input class="b" data-a="59" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="0E" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="EE" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="11" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="10" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="4A" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr><tr><td>2 · 번호 01</td><td><input class="b" data-a="4A" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td>01</td><td><input class="b" data-a="4B" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="98" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="81" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="35" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="56" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="1C" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr><tr><td>3 · 길이</td><td><input class="b" data-a="1C" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td>02</td><td><input class="b" data-a="1E" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="51" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="14" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="59" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="9C" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="80" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr></tbody></table></div><div class="cap">키 2 (블록 2부터)</div><div class="scroll"><table class="t "><thead><tr><th>블록</th><th>들어온 h</th><th>m</th><th>① h⊕m</th><th>② S-box</th><th>③ 섞기</th><th>④ S-box</th><th>⑤ 섞기</th><th>⑥ ⊕h = 새 h</th></tr></thead><tbody><tr><td>2 · 번호 02</td><td><input class="b" data-a="4A" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td>02</td><td><input class="b" data-a="48" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="93" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="3A" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="BF" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="F4" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="BE" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr><tr><td>3 · 길이</td><td><input class="b" data-a="BE" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td>02</td><td><input class="b" data-a="BC" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="84" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="4C" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="94" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="4D" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="F3" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr></tbody></table></div><div class="see"><b class="l">보여야 하는 것</b>키 1 = <code>80</code>, 키 2 = <code>F3</code></div></div></section><section class="step"><div class="hd"><span class="no">7-5</span><span class="where w-you">직접 조작</span><span class="ttl">본문을 암호화해 보낸다</span><span class="st">✔ 통과</span></div><div class="bd"><ol><li>평문 <code>HI</code>(48 49)에 키 1, 키 2를 차례로 XOR한다.</li><li>보내는 것은 (R, 암호문)이다. r은 버린다.</li></ol><div class="scroll"><table class="t "><thead><tr><th></th><th>블록 1</th><th>블록 2</th></tr></thead><tbody><tr><td>평문</td><td>48</td><td>49</td></tr><tr><td>키</td><td><input class="b" data-a="80" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="F3" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr><tr><td>암호문</td><td><input class="b" data-a="C8" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="BA" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr></tbody></table></div><div class="see"><b class="l">보여야 하는 것</b>전송: (R = 4, <code>C8 BA</code>)</div></div></section></div><div class="part"><div class="ph"><h2>Part C. 받는 쪽</h2><p>Bob은 자기 개인 키 b = 15와 받은 R만으로 같은 키를 만든다.</p></div><section class="step"><div class="hd"><span class="no">7-6</span><span class="where w-you">직접 조작</span><span class="ttl">개인 키로 공유 비밀을 복원한다</span><span class="st">✔ 통과</span></div><div class="bd"><ol><li>S = R^b mod 23 = 4^15 mod 23을 구한다.</li><li>4^2, 4^4, 4^8을 차례로 구하고, 15 = 8 + 4 + 2 + 1이므로 넷을 곱한다.</li></ol><div class="cap">모두 mod 23</div><div class="scroll"><table class="t "><thead><tr><th>4^2</th><th>4^4</th><th>4^8</th><th>4^8 × 4^4</th><th>× 4^2</th><th>× 4 = S</th></tr></thead><tbody><tr><td><input class="b" data-a="16" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="3" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="9" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="4" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="18" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="3" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr></tbody></table></div><div class="see"><b class="l">보여야 하는 것</b>S = <code>3</code>. 보내는 쪽과 같은 값이다.</div></div></section><section class="step"><div class="hd"><span class="no">7-7</span><span class="where w-you">직접 조작</span><span class="ttl">복호화한다</span><span class="st">✔ 통과</span></div><div class="bd"><ol><li>S가 같으므로 7-4와 같은 키 1, 키 2가 나온다. 다시 계산할 필요 없이 옮겨 적는다.</li><li>암호문에 키를 XOR하고 글자로 바꾼다.</li></ol><div class="scroll"><table class="t "><thead><tr><th></th><th>블록 1</th><th>블록 2</th></tr></thead><tbody><tr><td>암호문</td><td>C8</td><td>BA</td></tr><tr><td>키</td><td><input class="b" data-a="80" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="F3" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr><tr><td>평문 (16진수)</td><td><input class="b" data-a="48" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="49" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr><tr><td>글자</td><td><input class="b" data-a="H" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="I" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr></tbody></table></div><div class="see"><b class="l">보여야 하는 것</b><code>HI</code>가 돌아온다.</div></div></section><section class="step"><div class="hd"><span class="no">7-8</span><span class="where w-quiz">확인 문제</span><span class="ttl">구조를 정리한다</span><span class="st">✔ 통과</span></div><div class="bd"><ol><li>메시지 본문을 실제로 암호화한 것이 무엇인지 적는다.</li><li>같은 사람에게 두 번째 메시지를 보낼 때 r을 다시 써도 되는지 적는다.</li></ol><div class="scroll"><table class="t "><thead><tr><th>질문</th><th>답</th></tr></thead><tbody><tr><td>본문을 암호화한 것은 비대칭 키인가 대칭 키인가</td><td><input class="b" data-a="대칭|대칭 키|대칭키" size="4" style="width:calc(4ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr><tr><td>r을 재사용해도 되는가? (예/아니오)</td><td><input class="b" data-a="아니오|아니요|다르다|X|N" size="6" style="width:calc(6ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr></tbody></table></div><div class="see"><b class="l">보여야 하는 것</b>본문은 대칭 키가 암호화했다. r을 재사용하면 키 스트림이 같아져 03의 키 재사용과 같은 일이 벌어진다.</div></div></section></div>
+<p class="foot">노란 칸에 값을 적으면 바로 채점된다(초록 = 맞음, 주황 = 다시 계산). 적은 값은 이 브라우저에만 저장된다.
+인쇄하면 빈칸만 있는 종이 실습지가 된다. <span id="pnote" hidden>이 화면에서는 인쇄 단추가 동작하지 않는다. 인쇄하려면 깃허브 레포의 <code>worksheet.html</code>을 내려받아 브라우저로 연다.</span> 계산 과정과 해설은 같은 폴더의 <code>guide.md</code> 체크포인트에 있다.</p>
+</div>
+<script>
+(()=>{
+const ins=[...document.querySelectorAll('input.b')],key='ws:'+location.pathname,$=id=>document.getElementById(id);
+const norm=s=>{s=s.toUpperCase().replace(/\s+/g,'');return /^[0-9A-F]+$/.test(s)?s.replace(/^0+(?=.)/,''):s};
+let saved={},grade=true;
+try{saved=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+ins.forEach((i,n)=>{if(saved[n])i.value=saved[n]});
+const hit=i=>i.dataset.a.split('|').map(norm).includes(norm(i.value));
+function upd(){
+  let ok=0;
+  ins.forEach((i,n)=>{const h=hit(i),raw=i.value.trim();if(h)ok++;
+    i.classList.toggle('ok',grade&&h);
+    i.classList.toggle('ng',grade&&!h&&raw.length>=i.dataset.a.split('|')[0].length);
+    saved[n]=i.value});
+  document.querySelectorAll('.step').forEach(s=>{const q=[...s.querySelectorAll('input.b')];s.classList.toggle('done',grade&&q.length>0&&q.every(hit))});
+  $('prog').textContent='맞은 칸 '+ok+' / '+ins.length;
+  try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){}
+}
+ins.forEach((i,n)=>{i.addEventListener('input',upd);
+  i.addEventListener('keydown',e=>{if(e.key==='Enter'&&ins[n+1]){ins[n+1].focus();e.preventDefault()}})});
+$('bgrade').onclick=e=>{grade=!grade;e.target.setAttribute('aria-pressed',grade);upd()};
+$('bshow').onclick=e=>{const on=document.body.classList.toggle('reveal');e.target.setAttribute('aria-pressed',on);
+  ins.forEach(i=>i.placeholder=on?i.dataset.a.split('|')[0]:'')};
+let armed=0;
+$('bclear').onclick=e=>{if(!armed){armed=1;e.target.textContent='한 번 더 누르면 지운다';setTimeout(()=>{armed=0;e.target.textContent='모두 지우기'},3000);return}
+  armed=0;e.target.textContent='모두 지우기';ins.forEach(i=>i.value='');upd()};
+let framed=false;try{framed=window.self!==window.top}catch(e){framed=true}
+if(framed){$('bprint').hidden=true;$('pnote').hidden=false}
+$('bprint').onclick=()=>window.print();
+upd();
+})();
+</script>
+</body>
+</html>
